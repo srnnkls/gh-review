@@ -310,11 +310,17 @@ cd gh-review
 go build -o gh-review .
 ```
 
-### Running Tests
+### Checks
 
 ```bash
-go test ./...
+mise install             # Go, the lint tools, and git hooks through hk
+mise run loqui:check     # every check: format, go mod tidy, golangci-lint, build, tests
+mise run loqui:fix       # apply the formatters and fixers
+go test ./...            # the tests alone
 ```
+
+`hk.pkl` holds the checks, on top of the [loqui](https://github.com/srnnkls/loqui) Go blueprint.
+A commit runs the fast ones, a push runs all of them, and CI runs `mise run loqui:check`.
 
 ### Test Coverage
 
