@@ -1,6 +1,7 @@
 package api
 
 import (
+	"errors"
 	"fmt"
 	"regexp"
 	"strconv"
@@ -10,7 +11,7 @@ import (
 	"github.com/cli/go-gh/v2/pkg/repository"
 )
 
-// GraphQLClient is the interface for GraphQL operations
+// GraphQLClient is the interface for GraphQL operations.
 type GraphQLClient interface {
 	Do(query string, variables map[string]interface{}, response interface{}) error
 }
@@ -41,7 +42,7 @@ func (pr *PRRef) String() string {
 // If repo is empty, uses current repository from git context.
 func NewPRRef(number int, repo string) (*PRRef, error) {
 	if number <= 0 {
-		return nil, fmt.Errorf("PR number must be positive")
+		return nil, errors.New("PR number must be positive")
 	}
 
 	var owner, name string
@@ -69,7 +70,7 @@ func NewPRRef(number int, repo string) (*PRRef, error) {
 	}, nil
 }
 
-// prURLPattern matches GitHub PR URLs: github.com/owner/repo/pull/123
+// prURLPattern matches GitHub PR URLs: github.com/owner/repo/pull/123.
 var prURLPattern = regexp.MustCompile(`(?:https?://)?(?:www\.)?github\.com/([^/]+)/([^/]+)/pull/(\d+)`)
 
 // ParsePRArg parses a PR reference from string argument.
@@ -91,7 +92,7 @@ func ParsePRArg(arg string) (number int, repoOverride string, err error) {
 		return 0, "", fmt.Errorf("invalid PR reference %q: expected number or URL", arg)
 	}
 	if number <= 0 {
-		return 0, "", fmt.Errorf("PR number must be positive")
+		return 0, "", errors.New("PR number must be positive")
 	}
 	return number, "", nil
 }
@@ -154,7 +155,7 @@ func (c *Client) ViewerLogin() (string, error) {
 
 	login := strings.TrimSpace(response.Viewer.Login)
 	if login == "" {
-		return "", fmt.Errorf("viewer login unavailable")
+		return "", errors.New("viewer login unavailable")
 	}
 
 	return login, nil

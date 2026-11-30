@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"fmt"
+	"errors"
 	"os"
 	"strings"
 
@@ -74,5 +74,5 @@ func resolveThreadID(client *api.Client, pr *api.PRRef, thread, comment string) 
 	if comment != "" {
 		return client.ThreadIDByComment(pr, comment)
 	}
-	return "", fmt.Errorf("one of --thread or --comment is required")
+	return "", errors.New("one of --thread or --comment is required")
 }

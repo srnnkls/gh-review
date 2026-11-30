@@ -1,6 +1,7 @@
 package api
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -197,7 +198,7 @@ func (c *Client) LatestPendingReview(pr *PRRef, opts PendingReviewsOptions) (*Pe
 	}
 
 	if len(reviews) == 0 {
-		return nil, fmt.Errorf("no pending review found")
+		return nil, errors.New("no pending review found")
 	}
 
 	latest := reviews[0]
@@ -603,7 +604,7 @@ func (c *Client) ReviewThreads(pr *PRRef, opts ReviewThreadsOptions) (*ThreadsRe
 func (c *Client) ThreadIDByComment(pr *PRRef, commentID string) (string, error) {
 	commentID = strings.TrimSpace(commentID)
 	if commentID == "" {
-		return "", fmt.Errorf("comment ID required")
+		return "", errors.New("comment ID required")
 	}
 
 	threads, err := c.ReviewThreads(pr, ReviewThreadsOptions{})

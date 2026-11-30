@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 	"os"
 
@@ -65,7 +66,7 @@ func runAdd(cmd *cobra.Command, args []string) error {
 		body = tpl
 	}
 	if body == "" {
-		return fmt.Errorf("body is required (use -b or -t)")
+		return errors.New("body is required (use -b or -t)")
 	}
 
 	client, err := api.NewClient()

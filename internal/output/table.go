@@ -211,7 +211,7 @@ func (f *tableFormatter) formatAdd(r AddResult) error {
 }
 
 func (f *tableFormatter) formatEdit(r EditResult) error {
-	msg := fmt.Sprintf("✓ Updated comment %s", r.CommentID)
+	msg := "✓ Updated comment " + r.CommentID
 	if f.isTTY {
 		msg = successStyle.Render(msg)
 	}
@@ -220,7 +220,7 @@ func (f *tableFormatter) formatEdit(r EditResult) error {
 }
 
 func (f *tableFormatter) formatDelete(r DeleteResult) error {
-	msg := fmt.Sprintf("✓ Deleted comment %s", r.CommentID)
+	msg := "✓ Deleted comment " + r.CommentID
 	if f.isTTY {
 		msg = successStyle.Render(msg)
 	}
@@ -238,7 +238,7 @@ func (f *tableFormatter) formatSubmit(r SubmitResult) error {
 }
 
 func (f *tableFormatter) formatDiscard(r DiscardResult) error {
-	msg := fmt.Sprintf("✓ Discarded pending review %s", r.ReviewID)
+	msg := "✓ Discarded pending review " + r.ReviewID
 	if f.isTTY {
 		msg = successStyle.Render(msg)
 	}
@@ -247,7 +247,7 @@ func (f *tableFormatter) formatDiscard(r DiscardResult) error {
 }
 
 func (f *tableFormatter) formatReply(r ReplyResult) error {
-	msg := fmt.Sprintf("✓ Replied to thread %s", r.ThreadID)
+	msg := "✓ Replied to thread " + r.ThreadID
 	if f.isTTY {
 		msg = successStyle.Render(msg)
 	}

@@ -69,7 +69,7 @@ func (f *plainFormatter) formatComments(r CommentsResult) error {
 }
 
 func joinTSV(parts []string) string {
-	return fmt.Sprintf("%s", strings.Join(parts, "\t"))
+	return strings.Join(parts, "\t")
 }
 
 func (f *plainFormatter) formatView(r ViewResult) error {

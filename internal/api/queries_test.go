@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// mockGQLClient implements GraphQLClient interface for testing
+// mockGQLClient implements GraphQLClient interface for testing.
 type mockGQLClient struct {
 	DoFunc func(query string, variables map[string]interface{}, response interface{}) error
 }
@@ -18,7 +18,7 @@ func (m *mockGQLClient) Do(query string, variables map[string]interface{}, respo
 	return nil
 }
 
-// newTestClient creates a Client with a mock GraphQL client
+// newTestClient creates a Client with a mock GraphQL client.
 func newTestClient(doFunc func(query string, variables map[string]interface{}, response interface{}) error) *Client {
 	return &Client{gql: &mockGQLClient{DoFunc: doFunc}}
 }
