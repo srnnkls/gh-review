@@ -6,12 +6,12 @@ import (
 
 func TestParsePRArg(t *testing.T) {
 	tests := []struct {
-		name         string
-		arg          string
-		wantNumber   int
-		wantRepo     string
-		wantErr      bool
-		errContains  string
+		name        string
+		arg         string
+		wantNumber  int
+		wantRepo    string
+		wantErr     bool
+		errContains string
 	}{
 		{
 			name:       "plain number",
@@ -139,24 +139,24 @@ func TestParsePRArg(t *testing.T) {
 
 func TestPRRefString(t *testing.T) {
 	tests := []struct {
-		name   string
-		pr     PRRef
-		want   string
+		name string
+		pr   PRRef
+		want string
 	}{
 		{
-			name:   "standard ref",
-			pr:     PRRef{Owner: "owner", Repo: "repo", Number: 123},
-			want:   "owner/repo#123",
+			name: "standard ref",
+			pr:   PRRef{Owner: "owner", Repo: "repo", Number: 123},
+			want: "owner/repo#123",
 		},
 		{
-			name:   "with org name",
-			pr:     PRRef{Owner: "my-org", Repo: "my-repo", Number: 1},
-			want:   "my-org/my-repo#1",
+			name: "with org name",
+			pr:   PRRef{Owner: "my-org", Repo: "my-repo", Number: 1},
+			want: "my-org/my-repo#1",
 		},
 		{
-			name:   "large number",
-			pr:     PRRef{Owner: "a", Repo: "b", Number: 99999},
-			want:   "a/b#99999",
+			name: "large number",
+			pr:   PRRef{Owner: "a", Repo: "b", Number: 99999},
+			want: "a/b#99999",
 		},
 	}
 
@@ -183,7 +183,7 @@ func TestNewPRRefValidation(t *testing.T) {
 	}
 }
 
-// contains checks if s contains substr (case-insensitive)
+// contains checks if s contains substr (case-insensitive).
 func contains(s, substr string) bool {
 	return len(s) >= len(substr) && (s == substr || len(substr) == 0 ||
 		(len(s) > 0 && len(substr) > 0 && containsSubstring(s, substr)))

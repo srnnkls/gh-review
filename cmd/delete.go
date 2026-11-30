@@ -4,6 +4,7 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
+
 	"github.com/srnnkls/gh-review/internal/api"
 	"github.com/srnnkls/gh-review/internal/output"
 )
@@ -24,10 +25,10 @@ func init() {
 	rootCmd.AddCommand(deleteCmd)
 	deleteCmd.Flags().StringVarP(&deleteCommentID, "comment", "c", "", "Comment ID (GraphQL node ID, required)")
 
-	deleteCmd.MarkFlagRequired("comment")
+	requireFlags(deleteCmd, "comment")
 }
 
-func runDelete(cmd *cobra.Command, args []string) error {
+func runDelete(_ *cobra.Command, args []string) error {
 	_, err := resolvePR(args[0])
 	if err != nil {
 		return err

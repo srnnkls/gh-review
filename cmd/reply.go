@@ -4,6 +4,7 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
+
 	"github.com/srnnkls/gh-review/internal/api"
 	"github.com/srnnkls/gh-review/internal/output"
 )
@@ -33,10 +34,10 @@ func init() {
 	replyCmd.Flags().StringVar(&replyThread, "thread", "", "Thread node ID to reply to")
 	replyCmd.Flags().StringVarP(&replyBody, "body", "b", "", "Reply body (required)")
 
-	replyCmd.MarkFlagRequired("body")
+	requireFlags(replyCmd, "body")
 }
 
-func runReply(cmd *cobra.Command, args []string) error {
+func runReply(_ *cobra.Command, args []string) error {
 	pr, err := resolvePR(args[0])
 	if err != nil {
 		return err

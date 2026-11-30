@@ -4,6 +4,7 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
+
 	"github.com/srnnkls/gh-review/internal/api"
 	"github.com/srnnkls/gh-review/internal/output"
 )
@@ -28,11 +29,10 @@ func init() {
 	editCmd.Flags().StringVarP(&editCommentID, "comment", "c", "", "Comment ID (GraphQL node ID, required)")
 	editCmd.Flags().StringVarP(&editBody, "body", "b", "", "New comment body (required)")
 
-	editCmd.MarkFlagRequired("comment")
-	editCmd.MarkFlagRequired("body")
+	requireFlags(editCmd, "comment", "body")
 }
 
-func runEdit(cmd *cobra.Command, args []string) error {
+func runEdit(_ *cobra.Command, args []string) error {
 	_, err := resolvePR(args[0])
 	if err != nil {
 		return err

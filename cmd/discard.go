@@ -4,6 +4,7 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
+
 	"github.com/srnnkls/gh-review/internal/api"
 	"github.com/srnnkls/gh-review/internal/output"
 )
@@ -27,7 +28,7 @@ func init() {
 	discardCmd.Flags().StringVar(&discardReviewID, "review-id", "", "Explicit review ID (GraphQL node ID)")
 }
 
-func runDiscard(cmd *cobra.Command, args []string) error {
+func runDiscard(_ *cobra.Command, args []string) error {
 	pr, err := resolvePR(args[0])
 	if err != nil {
 		return err
@@ -38,16 +39,9 @@ func runDiscard(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	var reviewID string
-
-	if discardReviewID != "" {
-		reviewID = discardReviewID
-	} else {
-		review, err := client.LatestPendingReview(pr, api.PendingReviewsOptions{})
-		if err != nil {
-			return err
-		}
-		reviewID = review.ID
+	reviewID, err := pendingReviewID(client, pr, discardReviewID)
+	if err != nil {
+		return err
 	}
 
 	err = client.DeleteReview(reviewID)

@@ -1,24 +1,28 @@
 package api
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 )
 
+// CreateReviewInput names the pull request and commit a new pending review attaches to.
 type CreateReviewInput struct {
 	PRNodeID  string
 	CommitOID string
 }
 
+// CreateReviewResult is the review CreateReview started.
 type CreateReviewResult struct {
 	ID    string
 	State string
 }
 
+// CreateReview starts a pending review on the pull request and commit input names.
 func (c *Client) CreateReview(input CreateReviewInput) (*CreateReviewResult, error) {
 	prNodeID := strings.TrimSpace(input.PRNodeID)
 	if prNodeID == "" {
-		return nil, fmt.Errorf("PR node ID required")
+		return nil, errors.New("PR node ID required")
 	}
 
 	commitOID := strings.TrimSpace(input.CommitOID)
@@ -58,7 +62,7 @@ func (c *Client) CreateReview(input CreateReviewInput) (*CreateReviewResult, err
 
 	id := strings.TrimSpace(response.AddPullRequestReview.PullRequestReview.ID)
 	if id == "" {
-		return nil, fmt.Errorf("create review returned empty ID")
+		return nil, errors.New("create review returned empty ID")
 	}
 
 	return &CreateReviewResult{
@@ -67,6 +71,7 @@ func (c *Client) CreateReview(input CreateReviewInput) (*CreateReviewResult, err
 	}, nil
 }
 
+// AddThreadInput is a comment to add to a pending review; StartLine and StartSide span several lines.
 type AddThreadInput struct {
 	ReviewID  string
 	Path      string
@@ -77,6 +82,7 @@ type AddThreadInput struct {
 	StartSide *string
 }
 
+// AddThreadResult is the review thread AddThread created.
 type AddThreadResult struct {
 	ThreadID string
 	Path     string
@@ -84,10 +90,11 @@ type AddThreadResult struct {
 	Outdated bool
 }
 
+// AddThread adds a comment thread to the pending review input names.
 func (c *Client) AddThread(input AddThreadInput) (*AddThreadResult, error) {
 	reviewID := strings.TrimSpace(input.ReviewID)
 	if reviewID == "" {
-		return nil, fmt.Errorf("review ID required")
+		return nil, errors.New("review ID required")
 	}
 	if !strings.HasPrefix(reviewID, "PRR_") {
 		return nil, fmt.Errorf("invalid review ID %q: expected GraphQL node ID", reviewID)
@@ -95,15 +102,15 @@ func (c *Client) AddThread(input AddThreadInput) (*AddThreadResult, error) {
 
 	path := strings.TrimSpace(input.Path)
 	if path == "" {
-		return nil, fmt.Errorf("path required")
+		return nil, errors.New("path required")
 	}
 	if input.Line <= 0 {
-		return nil, fmt.Errorf("line must be positive")
+		return nil, errors.New("line must be positive")
 	}
 
 	body := strings.TrimSpace(input.Body)
 	if body == "" {
-		return nil, fmt.Errorf("body required")
+		return nil, errors.New("body required")
 	}
 
 	side := strings.ToUpper(strings.TrimSpace(input.Side))
@@ -157,7 +164,7 @@ func (c *Client) AddThread(input AddThreadInput) (*AddThreadResult, error) {
 
 	threadID := strings.TrimSpace(response.AddPullRequestReviewThread.Thread.ID)
 	if threadID == "" {
-		return nil, fmt.Errorf("add thread returned empty ID")
+		return nil, errors.New("add thread returned empty ID")
 	}
 
 	line := 0
@@ -173,15 +180,17 @@ func (c *Client) AddThread(input AddThreadInput) (*AddThreadResult, error) {
 	}, nil
 }
 
+// UpdateCommentInput is the new body of a review comment.
 type UpdateCommentInput struct {
 	CommentID string
 	Body      string
 }
 
+// UpdateComment replaces the body of the review comment input names.
 func (c *Client) UpdateComment(input UpdateCommentInput) error {
 	commentID := strings.TrimSpace(input.CommentID)
 	if commentID == "" {
-		return fmt.Errorf("comment ID required")
+		return errors.New("comment ID required")
 	}
 	if !strings.HasPrefix(commentID, "PRRC_") {
 		return fmt.Errorf("invalid comment ID %q: expected GraphQL node ID", commentID)
@@ -189,7 +198,7 @@ func (c *Client) UpdateComment(input UpdateCommentInput) error {
 
 	body := strings.TrimSpace(input.Body)
 	if body == "" {
-		return fmt.Errorf("body required")
+		return errors.New("body required")
 	}
 
 	const mutation = `mutation UpdateComment($input: UpdatePullRequestReviewCommentInput!) {
@@ -222,10 +231,11 @@ func (c *Client) UpdateComment(input UpdateCommentInput) error {
 	return nil
 }
 
+// DeleteComment deletes the review comment with node ID commentID.
 func (c *Client) DeleteComment(commentID string) error {
 	commentID = strings.TrimSpace(commentID)
 	if commentID == "" {
-		return fmt.Errorf("comment ID required")
+		return errors.New("comment ID required")
 	}
 	if !strings.HasPrefix(commentID, "PRRC_") {
 		return fmt.Errorf("invalid comment ID %q: expected GraphQL node ID", commentID)
@@ -256,16 +266,18 @@ func (c *Client) DeleteComment(commentID string) error {
 	return nil
 }
 
+// SubmitReviewInput is a pending review to submit, its verdict event and an optional body.
 type SubmitReviewInput struct {
 	ReviewID string
 	Event    string
 	Body     string
 }
 
+// SubmitReview submits the pending review input names with its event: APPROVE, REQUEST_CHANGES or COMMENT.
 func (c *Client) SubmitReview(input SubmitReviewInput) error {
 	reviewID := strings.TrimSpace(input.ReviewID)
 	if reviewID == "" {
-		return fmt.Errorf("review ID required")
+		return errors.New("review ID required")
 	}
 	if !strings.HasPrefix(reviewID, "PRR_") {
 		return fmt.Errorf("invalid review ID %q: expected GraphQL node ID", reviewID)
@@ -273,7 +285,7 @@ func (c *Client) SubmitReview(input SubmitReviewInput) error {
 
 	event := strings.ToUpper(strings.TrimSpace(input.Event))
 	if event == "" {
-		return fmt.Errorf("event required")
+		return errors.New("event required")
 	}
 
 	const mutation = `mutation SubmitReview($input: SubmitPullRequestReviewInput!) {
@@ -313,10 +325,11 @@ func (c *Client) SubmitReview(input SubmitReviewInput) error {
 	return nil
 }
 
+// DeleteReview discards the pending review with node ID reviewID.
 func (c *Client) DeleteReview(reviewID string) error {
 	reviewID = strings.TrimSpace(reviewID)
 	if reviewID == "" {
-		return fmt.Errorf("review ID required")
+		return errors.New("review ID required")
 	}
 	if !strings.HasPrefix(reviewID, "PRR_") {
 		return fmt.Errorf("invalid review ID %q: expected GraphQL node ID", reviewID)
@@ -347,20 +360,23 @@ func (c *Client) DeleteReview(reviewID string) error {
 	return nil
 }
 
+// ReplyThreadInput is a reply to a review thread.
 type ReplyThreadInput struct {
 	ThreadID string
 	Body     string
 }
 
+// ReplyThreadResult is the comment ReplyThread posted.
 type ReplyThreadResult struct {
 	ID  string
 	URL string
 }
 
+// ReplyThread posts a reply to the review thread input names.
 func (c *Client) ReplyThread(input ReplyThreadInput) (*ReplyThreadResult, error) {
 	threadID := strings.TrimSpace(input.ThreadID)
 	if threadID == "" {
-		return nil, fmt.Errorf("thread ID required")
+		return nil, errors.New("thread ID required")
 	}
 	if !strings.HasPrefix(threadID, "PRRT_") {
 		return nil, fmt.Errorf("invalid thread ID %q: expected GraphQL thread node ID", threadID)
@@ -368,7 +384,7 @@ func (c *Client) ReplyThread(input ReplyThreadInput) (*ReplyThreadResult, error)
 
 	body := strings.TrimSpace(input.Body)
 	if body == "" {
-		return nil, fmt.Errorf("body required")
+		return nil, errors.New("body required")
 	}
 
 	const mutation = `mutation ReplyThread($input: AddPullRequestReviewThreadReplyInput!) {
@@ -402,7 +418,7 @@ func (c *Client) ReplyThread(input ReplyThreadInput) (*ReplyThreadResult, error)
 
 	id := strings.TrimSpace(response.AddPullRequestReviewThreadReply.Comment.ID)
 	if id == "" {
-		return nil, fmt.Errorf("reply returned empty comment ID")
+		return nil, errors.New("reply returned empty comment ID")
 	}
 
 	return &ReplyThreadResult{
@@ -411,15 +427,17 @@ func (c *Client) ReplyThread(input ReplyThreadInput) (*ReplyThreadResult, error)
 	}, nil
 }
 
+// ResolveThreadResult is a review thread's resolution after ResolveThread.
 type ResolveThreadResult struct {
 	ThreadID   string
 	IsResolved bool
 }
 
+// ResolveThread marks the review thread with node ID threadID resolved.
 func (c *Client) ResolveThread(threadID string) (*ResolveThreadResult, error) {
 	threadID = strings.TrimSpace(threadID)
 	if threadID == "" {
-		return nil, fmt.Errorf("thread ID required")
+		return nil, errors.New("thread ID required")
 	}
 	if !strings.HasPrefix(threadID, "PRRT_") {
 		return nil, fmt.Errorf("invalid thread ID %q: expected GraphQL thread node ID", threadID)

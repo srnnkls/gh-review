@@ -42,13 +42,13 @@ func TestJSONFormatterCommentsResult(t *testing.T) {
 		t.Fatalf("groups not found or wrong length")
 	}
 
-	group := groups[0].(map[string]interface{})
+	group := as[map[string]interface{}](t, groups[0])
 	if group["author"] != "reviewer" {
 		t.Errorf("author = %v, want %v", group["author"], "reviewer")
 	}
 
-	comments := group["comments"].([]interface{})
-	comment := comments[0].(map[string]interface{})
+	comments := as[[]interface{}](t, group["comments"])
+	comment := as[map[string]interface{}](t, comments[0])
 
 	// ID should not be included when IncludeIDs is false
 	if _, hasID := comment["id"]; hasID && comment["id"] != "" {
@@ -83,11 +83,13 @@ func TestJSONFormatterCommentsResultWithIDs(t *testing.T) {
 	}
 
 	var parsed map[string]interface{}
-	json.Unmarshal(buf.Bytes(), &parsed)
+	if err := json.Unmarshal(buf.Bytes(), &parsed); err != nil {
+		t.Fatalf("Unmarshal() error: %v", err)
+	}
 
-	groups := parsed["groups"].([]interface{})
-	comments := groups[0].(map[string]interface{})["comments"].([]interface{})
-	comment := comments[0].(map[string]interface{})
+	groups := as[[]interface{}](t, parsed["groups"])
+	comments := as[[]interface{}](t, as[map[string]interface{}](t, groups[0])["comments"])
+	comment := as[map[string]interface{}](t, comments[0])
 
 	if comment["id"] != "PRRC_1" {
 		t.Errorf("id = %v, want %v", comment["id"], "PRRC_1")
@@ -120,18 +122,20 @@ func TestJSONFormatterViewResult(t *testing.T) {
 	}
 
 	var parsed map[string]interface{}
-	json.Unmarshal(buf.Bytes(), &parsed)
+	if err := json.Unmarshal(buf.Bytes(), &parsed); err != nil {
+		t.Fatalf("Unmarshal() error: %v", err)
+	}
 
 	if parsed["pr"] != "owner/repo#456" {
 		t.Errorf("pr = %v, want %v", parsed["pr"], "owner/repo#456")
 	}
 
-	threads := parsed["threads"].([]interface{})
+	threads := as[[]interface{}](t, parsed["threads"])
 	if len(threads) != 1 {
 		t.Fatalf("threads length = %d, want 1", len(threads))
 	}
 
-	thread := threads[0].(map[string]interface{})
+	thread := as[map[string]interface{}](t, threads[0])
 	if thread["id"] != "PRRT_1" {
 		t.Errorf("thread id = %v, want %v", thread["id"], "PRRT_1")
 	}
@@ -155,7 +159,9 @@ func TestJSONFormatterAddResult(t *testing.T) {
 	}
 
 	var parsed map[string]interface{}
-	json.Unmarshal(buf.Bytes(), &parsed)
+	if err := json.Unmarshal(buf.Bytes(), &parsed); err != nil {
+		t.Fatalf("Unmarshal() error: %v", err)
+	}
 
 	if parsed["action"] != "added" {
 		t.Errorf("action = %v, want %v", parsed["action"], "added")
@@ -180,7 +186,9 @@ func TestJSONFormatterEditResult(t *testing.T) {
 	}
 
 	var parsed map[string]interface{}
-	json.Unmarshal(buf.Bytes(), &parsed)
+	if err := json.Unmarshal(buf.Bytes(), &parsed); err != nil {
+		t.Fatalf("Unmarshal() error: %v", err)
+	}
 
 	if parsed["action"] != "edited" {
 		t.Errorf("action = %v, want %v", parsed["action"], "edited")
@@ -202,7 +210,9 @@ func TestJSONFormatterDeleteResult(t *testing.T) {
 	}
 
 	var parsed map[string]interface{}
-	json.Unmarshal(buf.Bytes(), &parsed)
+	if err := json.Unmarshal(buf.Bytes(), &parsed); err != nil {
+		t.Fatalf("Unmarshal() error: %v", err)
+	}
 
 	if parsed["action"] != "deleted" {
 		t.Errorf("action = %v, want %v", parsed["action"], "deleted")
@@ -224,7 +234,9 @@ func TestJSONFormatterSubmitResult(t *testing.T) {
 	}
 
 	var parsed map[string]interface{}
-	json.Unmarshal(buf.Bytes(), &parsed)
+	if err := json.Unmarshal(buf.Bytes(), &parsed); err != nil {
+		t.Fatalf("Unmarshal() error: %v", err)
+	}
 
 	if parsed["action"] != "submitted" {
 		t.Errorf("action = %v, want %v", parsed["action"], "submitted")
@@ -246,7 +258,9 @@ func TestJSONFormatterDiscardResult(t *testing.T) {
 	}
 
 	var parsed map[string]interface{}
-	json.Unmarshal(buf.Bytes(), &parsed)
+	if err := json.Unmarshal(buf.Bytes(), &parsed); err != nil {
+		t.Fatalf("Unmarshal() error: %v", err)
+	}
 
 	if parsed["action"] != "discarded" {
 		t.Errorf("action = %v, want %v", parsed["action"], "discarded")
@@ -268,7 +282,9 @@ func TestJSONFormatterNoOpResult(t *testing.T) {
 	}
 
 	var parsed map[string]interface{}
-	json.Unmarshal(buf.Bytes(), &parsed)
+	if err := json.Unmarshal(buf.Bytes(), &parsed); err != nil {
+		t.Fatalf("Unmarshal() error: %v", err)
+	}
 
 	if parsed["action"] != "noop" {
 		t.Errorf("action = %v, want %v", parsed["action"], "noop")
@@ -293,9 +309,11 @@ func TestJSONFormatterEmptyGroups(t *testing.T) {
 	}
 
 	var parsed map[string]interface{}
-	json.Unmarshal(buf.Bytes(), &parsed)
+	if err := json.Unmarshal(buf.Bytes(), &parsed); err != nil {
+		t.Fatalf("Unmarshal() error: %v", err)
+	}
 
-	groups := parsed["groups"].([]interface{})
+	groups := as[[]interface{}](t, parsed["groups"])
 	if len(groups) != 0 {
 		t.Errorf("groups length = %d, want 0", len(groups))
 	}
@@ -319,9 +337,11 @@ func TestJSONFormatterMultipleGroups(t *testing.T) {
 	}
 
 	var parsed map[string]interface{}
-	json.Unmarshal(buf.Bytes(), &parsed)
+	if err := json.Unmarshal(buf.Bytes(), &parsed); err != nil {
+		t.Fatalf("Unmarshal() error: %v", err)
+	}
 
-	groups := parsed["groups"].([]interface{})
+	groups := as[[]interface{}](t, parsed["groups"])
 	if len(groups) != 2 {
 		t.Errorf("groups length = %d, want 2", len(groups))
 	}
@@ -354,4 +374,13 @@ func TestJSONOutputIsValidJSON(t *testing.T) {
 			t.Errorf("Format(%T) produced invalid JSON: %v\nOutput: %s", result, err, buf.String())
 		}
 	}
+}
+
+func as[T any](t *testing.T, v any) T {
+	t.Helper()
+	got, ok := v.(T)
+	if !ok {
+		t.Fatalf("value %v is %T, want %T", v, v, got)
+	}
+	return got
 }

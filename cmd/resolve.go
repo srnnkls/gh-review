@@ -4,6 +4,7 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
+
 	"github.com/srnnkls/gh-review/internal/api"
 	"github.com/srnnkls/gh-review/internal/output"
 )
@@ -32,7 +33,7 @@ func init() {
 	resolveCmd.Flags().StringVar(&resolveThread, "thread", "", "Thread node ID to resolve")
 }
 
-func runResolve(cmd *cobra.Command, args []string) error {
+func runResolve(_ *cobra.Command, args []string) error {
 	pr, err := resolvePR(args[0])
 	if err != nil {
 		return err
