@@ -1,3 +1,4 @@
+// Package api talks to GitHub's GraphQL API about pull request reviews.
 package api
 
 import (
@@ -16,10 +17,12 @@ type GraphQLClient interface {
 	Do(query string, variables map[string]interface{}, response interface{}) error
 }
 
+// Client issues review queries and mutations against GitHub's GraphQL API.
 type Client struct {
 	gql GraphQLClient
 }
 
+// NewClient returns a Client authenticated the way the gh CLI is.
 func NewClient() (*Client, error) {
 	gql, err := api.DefaultGraphQLClient()
 	if err != nil {
@@ -28,6 +31,7 @@ func NewClient() (*Client, error) {
 	return &Client{gql: gql}, nil
 }
 
+// PRRef names a pull request by repository owner, repository name and number.
 type PRRef struct {
 	Owner  string
 	Repo   string
@@ -97,11 +101,13 @@ func ParsePRArg(arg string) (number int, repoOverride string, err error) {
 	return number, "", nil
 }
 
+// PRIdentity is a pull request's GraphQL node ID and the head commit a new review attaches to.
 type PRIdentity struct {
 	NodeID     string
 	HeadRefOID string
 }
 
+// ResolvePR looks up the node ID and head commit of pr.
 func (c *Client) ResolvePR(pr *PRRef) (*PRIdentity, error) {
 	const query = `query ResolvePR($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) {
@@ -140,6 +146,7 @@ func (c *Client) ResolvePR(pr *PRRef) (*PRIdentity, error) {
 	return &PRIdentity{NodeID: nodeID, HeadRefOID: headOID}, nil
 }
 
+// ViewerLogin returns the login of the authenticated user.
 func (c *Client) ViewerLogin() (string, error) {
 	const query = `query ViewerLogin { viewer { login } }`
 

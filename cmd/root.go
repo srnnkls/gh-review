@@ -1,3 +1,4 @@
+// Package cmd defines the gh-review command tree.
 package cmd
 
 import (
@@ -25,6 +26,7 @@ Start a review, add inline comments, edit or delete them, then submit
 or discard the entire review.`,
 }
 
+// Execute runs the command named by the process arguments and exits 1 when it fails.
 func Execute() {
 	if err := rootCmd.Execute(); err != nil {
 		os.Exit(1)

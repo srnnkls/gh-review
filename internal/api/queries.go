@@ -7,6 +7,7 @@ import (
 	"time"
 )
 
+// PendingReview is an unsubmitted review with its comments.
 type PendingReview struct {
 	ID         string
 	State      string
@@ -18,6 +19,7 @@ type PendingReview struct {
 	TotalCount int
 }
 
+// ReviewComment is an inline comment of a review; Line falls back to the original line of an outdated comment.
 type ReviewComment struct {
 	ID        string
 	Path      string
@@ -30,6 +32,7 @@ type ReviewComment struct {
 	Author    string
 }
 
+// PRComment is a comment in the pull request's conversation, outside any review.
 type PRComment struct {
 	ID        string
 	Body      string
@@ -37,22 +40,26 @@ type PRComment struct {
 	CreatedAt time.Time
 }
 
+// AllCommentsResult holds a pull request's review and conversation comments; Truncated reports that more exist than were fetched.
 type AllCommentsResult struct {
 	ReviewComments []*ReviewCommentWithState
 	PRComments     []*PRComment
 	Truncated      bool
 }
 
+// ReviewCommentWithState is a review comment with the state of the review that holds it.
 type ReviewCommentWithState struct {
 	ReviewComment
 	State string
 }
 
+// PendingReviewsOptions selects pending reviews: Reviewer defaults to the authenticated user, First to 20.
 type PendingReviewsOptions struct {
 	Reviewer string
 	First    int
 }
 
+// PendingReviews returns the pending reviews on pr by the reviewer opts names.
 func (c *Client) PendingReviews(pr *PRRef, opts PendingReviewsOptions) ([]*PendingReview, error) {
 	first := opts.First
 	if first <= 0 {
@@ -191,6 +198,7 @@ func (c *Client) PendingReviews(pr *PRRef, opts PendingReviewsOptions) ([]*Pendi
 	return results, nil
 }
 
+// LatestPendingReview returns the most recently updated of the pending reviews opts selects, or an error when there is none.
 func (c *Client) LatestPendingReview(pr *PRRef, opts PendingReviewsOptions) (*PendingReview, error) {
 	reviews, err := c.PendingReviews(pr, opts)
 	if err != nil {
@@ -211,11 +219,13 @@ func (c *Client) LatestPendingReview(pr *PRRef, opts PendingReviewsOptions) (*Pe
 	return latest, nil
 }
 
+// AllCommentsOptions limits AllPRComments: Limit defaults to 100, and States keeps reviews in those states.
 type AllCommentsOptions struct {
 	Limit  int
 	States []string
 }
 
+// AllPRComments returns pr's review comments and conversation comments.
 func (c *Client) AllPRComments(pr *PRRef, opts AllCommentsOptions) (*AllCommentsResult, error) {
 	limit := opts.Limit
 	if limit <= 0 {
@@ -434,12 +444,14 @@ func normalizeReviewState(state string) string {
 	}
 }
 
+// ThreadComment is a comment in a review thread.
 type ThreadComment struct {
 	ID     string
 	Body   string
 	Author string
 }
 
+// Thread is a review thread; State is the normalized state of the review its first comment belongs to.
 type Thread struct {
 	ID         string
 	Path       string
@@ -449,17 +461,20 @@ type Thread struct {
 	Comments   []*ThreadComment
 }
 
+// ThreadsResult holds review threads; Truncated reports that more exist than were fetched.
 type ThreadsResult struct {
 	Threads   []*Thread
 	Truncated bool
 }
 
+// ReviewThreadsOptions filters ReviewThreads: Limit defaults to 100, and States keeps threads whose review is in those states.
 type ReviewThreadsOptions struct {
 	Limit          int
 	UnresolvedOnly bool
 	States         []string
 }
 
+// ReviewThreads returns pr's review threads that opts selects.
 func (c *Client) ReviewThreads(pr *PRRef, opts ReviewThreadsOptions) (*ThreadsResult, error) {
 	limit := opts.Limit
 	if limit <= 0 {

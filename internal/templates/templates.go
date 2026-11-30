@@ -1,3 +1,4 @@
+// Package templates holds the predefined review comment bodies `add --template` selects.
 package templates
 
 var templates = map[string]string{
@@ -18,11 +19,13 @@ This implementation may have performance implications at scale. Consider optimiz
 This code doesn't follow the project's style guide. Please update to match conventions.`,
 }
 
+// Get returns the body of the template called name, and whether it exists.
 func Get(name string) (string, bool) {
 	template, ok := templates[name]
 	return template, ok
 }
 
+// List returns the template names in no particular order.
 func List() []string {
 	names := make([]string, 0, len(templates))
 	for name := range templates {
