@@ -39,10 +39,10 @@ func init() {
 	submitCmd.Flags().StringVarP(&submitBody, "body", "b", "", "Review body/summary")
 	submitCmd.Flags().StringVar(&submitReviewID, "review-id", "", "Explicit review ID (GraphQL node ID)")
 
-	submitCmd.MarkFlagRequired("verdict")
+	requireFlags(submitCmd, "verdict")
 }
 
-func runSubmit(cmd *cobra.Command, args []string) error {
+func runSubmit(_ *cobra.Command, args []string) error {
 	pr, err := resolvePR(args[0])
 	if err != nil {
 		return err
@@ -61,16 +61,9 @@ func runSubmit(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	var reviewID string
-
-	if submitReviewID != "" {
-		reviewID = submitReviewID
-	} else {
-		review, err := client.LatestPendingReview(pr, api.PendingReviewsOptions{})
-		if err != nil {
-			return err
-		}
-		reviewID = review.ID
+	reviewID, err := pendingReviewID(client, pr, submitReviewID)
+	if err != nil {
+		return err
 	}
 
 	err = client.SubmitReview(api.SubmitReviewInput{

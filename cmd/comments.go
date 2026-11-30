@@ -49,7 +49,7 @@ func init() {
 	commentsCmd.Flags().IntVar(&listLimit, "limit", 100, "Maximum comments to fetch")
 }
 
-func runComments(cmd *cobra.Command, args []string) error {
+func runComments(_ *cobra.Command, args []string) error {
 	pr, err := resolvePR(args[0])
 	if err != nil {
 		return err
@@ -62,78 +62,20 @@ func runComments(cmd *cobra.Command, args []string) error {
 
 	// Resolve --mine to current user
 	if listMine {
-		login, err := client.ViewerLogin()
-		if err != nil {
+		if listAuthor, err = client.ViewerLogin(); err != nil {
 			return fmt.Errorf("resolve current user: %w", err)
 		}
-		listAuthor = login
 	}
 
 	var comments []*output.Comment
 	var truncated bool
-
 	if listUnresolved {
-		// Use reviewThreads query for unresolved comments
-		threads, err := client.ReviewThreads(pr, api.ReviewThreadsOptions{
-			Limit:          listLimit,
-			UnresolvedOnly: true,
-		})
-		if err != nil {
-			return err
-		}
-		truncated = threads.Truncated
-
-		for _, thread := range threads.Threads {
-			for _, c := range thread.Comments {
-				cmt := &output.Comment{
-					ID:     c.ID,
-					Path:   thread.Path,
-					Line:   thread.Line,
-					Body:   c.Body,
-					State:  "unresolved",
-					Author: c.Author,
-				}
-				if matchesFilters(cmt) {
-					comments = append(comments, cmt)
-				}
-			}
-		}
+		comments, truncated, err = unresolvedComments(client, pr)
 	} else {
-		// Use standard reviews query
-		allComments, err := client.AllPRComments(pr, api.AllCommentsOptions{
-			Limit:  listLimit,
-			States: listStates,
-		})
-		if err != nil {
-			return err
-		}
-		truncated = allComments.Truncated
-
-		for _, c := range allComments.ReviewComments {
-			cmt := &output.Comment{
-				ID:     c.ID,
-				Path:   c.Path,
-				Line:   c.Line,
-				Body:   c.Body,
-				State:  c.State,
-				Author: c.Author,
-			}
-			if matchesFilters(cmt) {
-				comments = append(comments, cmt)
-			}
-		}
-
-		for _, c := range allComments.PRComments {
-			cmt := &output.Comment{
-				ID:     c.ID,
-				Body:   c.Body,
-				State:  "discussion",
-				Author: c.Author,
-			}
-			if matchesFilters(cmt) {
-				comments = append(comments, cmt)
-			}
-		}
+		comments, truncated, err = reviewComments(client, pr)
+	}
+	if err != nil {
+		return err
 	}
 
 	// Apply --tail limit
@@ -184,6 +126,74 @@ func runComments(cmd *cobra.Command, args []string) error {
 	}
 
 	return nil
+}
+
+// unresolvedComments returns the filtered comments of pr's unresolved review threads, and whether threads were left unfetched.
+func unresolvedComments(client *api.Client, pr *api.PRRef) ([]*output.Comment, bool, error) {
+	threads, err := client.ReviewThreads(pr, api.ReviewThreadsOptions{
+		Limit:          listLimit,
+		UnresolvedOnly: true,
+	})
+	if err != nil {
+		return nil, false, err
+	}
+
+	var comments []*output.Comment
+	for _, thread := range threads.Threads {
+		for _, c := range thread.Comments {
+			cmt := &output.Comment{
+				ID:     c.ID,
+				Path:   thread.Path,
+				Line:   thread.Line,
+				Body:   c.Body,
+				State:  "unresolved",
+				Author: c.Author,
+			}
+			if matchesFilters(cmt) {
+				comments = append(comments, cmt)
+			}
+		}
+	}
+	return comments, threads.Truncated, nil
+}
+
+// reviewComments returns the filtered review and conversation comments of pr, and whether comments were left unfetched.
+func reviewComments(client *api.Client, pr *api.PRRef) ([]*output.Comment, bool, error) {
+	allComments, err := client.AllPRComments(pr, api.AllCommentsOptions{
+		Limit:  listLimit,
+		States: listStates,
+	})
+	if err != nil {
+		return nil, false, err
+	}
+
+	var comments []*output.Comment
+	for _, c := range allComments.ReviewComments {
+		cmt := &output.Comment{
+			ID:     c.ID,
+			Path:   c.Path,
+			Line:   c.Line,
+			Body:   c.Body,
+			State:  c.State,
+			Author: c.Author,
+		}
+		if matchesFilters(cmt) {
+			comments = append(comments, cmt)
+		}
+	}
+
+	for _, c := range allComments.PRComments {
+		cmt := &output.Comment{
+			ID:     c.ID,
+			Body:   c.Body,
+			State:  "discussion",
+			Author: c.Author,
+		}
+		if matchesFilters(cmt) {
+			comments = append(comments, cmt)
+		}
+	}
+	return comments, allComments.Truncated, nil
 }
 
 func matchesFilters(c *output.Comment) bool {

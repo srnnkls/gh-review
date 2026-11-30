@@ -47,11 +47,10 @@ func init() {
 	addCmd.Flags().StringVar(&addStartSide, "start-side", "", "Start side for multi-line comment")
 	addCmd.Flags().StringVar(&addReviewID, "review-id", "", "Explicit review ID (GraphQL node ID)")
 
-	addCmd.MarkFlagRequired("path")
-	addCmd.MarkFlagRequired("line")
+	requireFlags(addCmd, "path", "line")
 }
 
-func runAdd(cmd *cobra.Command, args []string) error {
+func runAdd(_ *cobra.Command, args []string) error {
 	pr, err := resolvePR(args[0])
 	if err != nil {
 		return err
@@ -74,27 +73,11 @@ func runAdd(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	var reviewID string
-
-	if addReviewID != "" {
-		reviewID = addReviewID
-	} else {
-		review, err := client.LatestPendingReview(pr, api.PendingReviewsOptions{})
+	reviewID := addReviewID
+	if reviewID == "" {
+		reviewID, err = pendingOrNewReview(client, pr)
 		if err != nil {
-			prIdentity, resolveErr := client.ResolvePR(pr)
-			if resolveErr != nil {
-				return resolveErr
-			}
-			result, createErr := client.CreateReview(api.CreateReviewInput{
-				PRNodeID:  prIdentity.NodeID,
-				CommitOID: prIdentity.HeadRefOID,
-			})
-			if createErr != nil {
-				return createErr
-			}
-			reviewID = result.ID
-		} else {
-			reviewID = review.ID
+			return err
 		}
 	}
 
@@ -128,4 +111,24 @@ func runAdd(cmd *cobra.Command, args []string) error {
 	}
 
 	return formatter.Format(result)
+}
+
+// pendingOrNewReview returns the ID of the user's latest pending review on pr, starting one when none is found.
+func pendingOrNewReview(client *api.Client, pr *api.PRRef) (string, error) {
+	review, err := client.LatestPendingReview(pr, api.PendingReviewsOptions{})
+	if err == nil {
+		return review.ID, nil
+	}
+	identity, err := client.ResolvePR(pr)
+	if err != nil {
+		return "", err
+	}
+	created, err := client.CreateReview(api.CreateReviewInput{
+		PRNodeID:  identity.NodeID,
+		CommitOID: identity.HeadRefOID,
+	})
+	if err != nil {
+		return "", err
+	}
+	return created.ID, nil
 }

@@ -38,6 +38,27 @@ func init() {
 	rootCmd.PersistentFlags().StringVarP(&repoFlag, "repo", "R", "", "Select repository using OWNER/REPO format")
 }
 
+// requireFlags marks the named flags of cmd required; naming a flag cmd lacks is a programming error.
+func requireFlags(cmd *cobra.Command, names ...string) {
+	for _, name := range names {
+		if err := cmd.MarkFlagRequired(name); err != nil {
+			panic(err)
+		}
+	}
+}
+
+// pendingReviewID returns explicit, or when it is empty the ID of the user's latest pending review on pr.
+func pendingReviewID(client *api.Client, pr *api.PRRef, explicit string) (string, error) {
+	if explicit != "" {
+		return explicit, nil
+	}
+	review, err := client.LatestPendingReview(pr, api.PendingReviewsOptions{})
+	if err != nil {
+		return "", err
+	}
+	return review.ID, nil
+}
+
 func outputFormat() output.Format {
 	switch formatFlag {
 	case "plain":

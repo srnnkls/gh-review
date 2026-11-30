@@ -39,7 +39,7 @@ func init() {
 	viewCmd.Flags().StringSliceVar(&viewStates, "states", nil, "Filter by review state: pending, approved, changes_requested, commented")
 }
 
-func runView(cmd *cobra.Command, args []string) error {
+func runView(_ *cobra.Command, args []string) error {
 	pr, err := resolvePR(args[0])
 	if err != nil {
 		return err
