@@ -70,7 +70,6 @@ func TestClientResolvePR(t *testing.T) {
 
 		pr := &PRRef{Owner: "owner", Repo: "repo", Number: 1}
 		identity, err := client.ResolvePR(pr)
-
 		if err != nil {
 			t.Fatalf("ResolvePR() unexpected error: %v", err)
 		}
@@ -125,7 +124,6 @@ func TestClientViewerLogin(t *testing.T) {
 		})
 
 		login, err := client.ViewerLogin()
-
 		if err != nil {
 			t.Fatalf("ViewerLogin() unexpected error: %v", err)
 		}
@@ -193,7 +191,6 @@ func TestClientPendingReviews(t *testing.T) {
 
 		pr := &PRRef{Owner: "owner", Repo: "repo", Number: 1}
 		reviews, err := client.PendingReviews(pr, PendingReviewsOptions{Reviewer: "testuser"})
-
 		if err != nil {
 			t.Fatalf("PendingReviews() unexpected error: %v", err)
 		}
@@ -243,7 +240,6 @@ func TestClientPendingReviews(t *testing.T) {
 
 		pr := &PRRef{Owner: "owner", Repo: "repo", Number: 1}
 		reviews, err := client.PendingReviews(pr, PendingReviewsOptions{Reviewer: "user1"})
-
 		if err != nil {
 			t.Fatalf("PendingReviews() unexpected error: %v", err)
 		}
@@ -291,7 +287,6 @@ func TestClientAllPRComments(t *testing.T) {
 
 		pr := &PRRef{Owner: "owner", Repo: "repo", Number: 1}
 		result, err := client.AllPRComments(pr, AllCommentsOptions{})
-
 		if err != nil {
 			t.Fatalf("AllPRComments() unexpected error: %v", err)
 		}
@@ -321,7 +316,6 @@ func TestClientAllPRComments(t *testing.T) {
 
 		pr := &PRRef{Owner: "owner", Repo: "repo", Number: 1}
 		result, err := client.AllPRComments(pr, AllCommentsOptions{Limit: 100})
-
 		if err != nil {
 			t.Fatalf("AllPRComments() unexpected error: %v", err)
 		}
@@ -361,7 +355,6 @@ func TestClientReviewThreads(t *testing.T) {
 
 		pr := &PRRef{Owner: "owner", Repo: "repo", Number: 1}
 		result, err := client.ReviewThreads(pr, ReviewThreadsOptions{})
-
 		if err != nil {
 			t.Fatalf("ReviewThreads() unexpected error: %v", err)
 		}
@@ -398,7 +391,6 @@ func TestClientReviewThreads(t *testing.T) {
 
 		pr := &PRRef{Owner: "owner", Repo: "repo", Number: 1}
 		result, err := client.ReviewThreads(pr, ReviewThreadsOptions{UnresolvedOnly: true})
-
 		if err != nil {
 			t.Fatalf("ReviewThreads() unexpected error: %v", err)
 		}
@@ -430,7 +422,6 @@ func TestClientReviewThreads(t *testing.T) {
 
 		pr := &PRRef{Owner: "owner", Repo: "repo", Number: 1}
 		result, err := client.ReviewThreads(pr, ReviewThreadsOptions{States: []string{"pending"}})
-
 		if err != nil {
 			t.Fatalf("ReviewThreads() unexpected error: %v", err)
 		}
@@ -463,7 +454,6 @@ func TestLatestPendingReview(t *testing.T) {
 
 		pr := &PRRef{Owner: "owner", Repo: "repo", Number: 1}
 		review, err := client.LatestPendingReview(pr, PendingReviewsOptions{Reviewer: "user"})
-
 		if err != nil {
 			t.Fatalf("LatestPendingReview() unexpected error: %v", err)
 		}

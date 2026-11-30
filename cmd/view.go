@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
+
 	"github.com/srnnkls/gh-review/internal/api"
 	"github.com/srnnkls/gh-review/internal/output"
 )

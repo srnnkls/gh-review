@@ -16,11 +16,11 @@ func TestMatchesFilters(t *testing.T) {
 	}()
 
 	tests := []struct {
-		name       string
-		comment    *output.Comment
-		states     []string
-		author     string
-		wantMatch  bool
+		name      string
+		comment   *output.Comment
+		states    []string
+		author    string
+		wantMatch bool
 	}{
 		{
 			name:      "no filters matches all",

@@ -25,7 +25,6 @@ func TestClientCreateReview(t *testing.T) {
 			PRNodeID:  "PR_abc123",
 			CommitOID: "def456",
 		})
-
 		if err != nil {
 			t.Fatalf("CreateReview() unexpected error: %v", err)
 		}
@@ -106,7 +105,6 @@ func TestClientAddThread(t *testing.T) {
 			Line:     42,
 			Body:     "This needs review",
 		})
-
 		if err != nil {
 			t.Fatalf("AddThread() unexpected error: %v", err)
 		}
@@ -220,7 +218,6 @@ func TestClientUpdateComment(t *testing.T) {
 			CommentID: "PRRC_123",
 			Body:      "Updated comment",
 		})
-
 		if err != nil {
 			t.Fatalf("UpdateComment() unexpected error: %v", err)
 		}
@@ -274,7 +271,6 @@ func TestClientDeleteComment(t *testing.T) {
 		})
 
 		err := client.DeleteComment("PRRC_123")
-
 		if err != nil {
 			t.Fatalf("DeleteComment() unexpected error: %v", err)
 		}
@@ -311,7 +307,6 @@ func TestClientSubmitReview(t *testing.T) {
 			Event:    "APPROVE",
 			Body:     "LGTM!",
 		})
-
 		if err != nil {
 			t.Fatalf("SubmitReview() unexpected error: %v", err)
 		}
@@ -362,7 +357,6 @@ func TestClientDeleteReview(t *testing.T) {
 		})
 
 		err := client.DeleteReview("PRR_123")
-
 		if err != nil {
 			t.Fatalf("DeleteReview() unexpected error: %v", err)
 		}

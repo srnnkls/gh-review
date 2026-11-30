@@ -18,7 +18,7 @@ func TestOutputFormat(t *testing.T) {
 		{"table", output.FormatTable},
 		{"plain", output.FormatPlain},
 		{"json", output.FormatJSON},
-		{"", output.FormatTable},      // default
+		{"", output.FormatTable},        // default
 		{"unknown", output.FormatTable}, // unknown defaults to table
 		{"TABLE", output.FormatTable},   // case sensitive - doesn't match "table"
 		{"JSON", output.FormatTable},    // case sensitive - doesn't match "json"
