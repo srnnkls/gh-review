@@ -2,6 +2,7 @@ package output
 
 import (
 	"bytes"
+	"errors"
 	"testing"
 )
 
@@ -174,5 +175,23 @@ func TestCommentsResultStruct(t *testing.T) {
 	}
 	if len(result.Groups) != 1 {
 		t.Errorf("Groups length = %d, want %d", len(result.Groups), 1)
+	}
+}
+
+type failingWriter struct{}
+
+func (failingWriter) Write([]byte) (int, error) { return 0, errors.New("closed") }
+
+func TestFormatReportsWriteFailure(t *testing.T) {
+	for _, format := range []Format{FormatTable, FormatPlain, FormatJSON} {
+		t.Run(string(format), func(t *testing.T) {
+			formatter, err := NewFormatter(format, failingWriter{})
+			if err != nil {
+				t.Fatalf("NewFormatter(%q) unexpected error: %v", format, err)
+			}
+			if err := formatter.Format(AddResult{Path: "main.go", Line: 1}); err == nil {
+				t.Errorf("Format() to a failing writer returned no error")
+			}
+		})
 	}
 }

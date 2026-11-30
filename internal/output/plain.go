@@ -11,36 +11,41 @@ type plainFormatter struct {
 }
 
 func (f *plainFormatter) Format(result Result) error {
+	w := &errWriter{w: f.w}
 	switch r := result.(type) {
 	case CommentsResult:
-		return f.formatComments(r)
+		f.formatComments(w, r)
 	case ViewResult:
-		return f.formatView(r)
+		f.formatView(w, r)
 	case AddResult:
-		return f.formatAdd(r)
+		f.formatAdd(w, r)
 	case EditResult:
-		return f.formatEdit(r)
+		f.formatEdit(w, r)
 	case DeleteResult:
-		return f.formatDelete(r)
+		f.formatDelete(w, r)
 	case SubmitResult:
-		return f.formatSubmit(r)
+		f.formatSubmit(w, r)
 	case DiscardResult:
-		return f.formatDiscard(r)
+		f.formatDiscard(w, r)
 	case ReplyResult:
-		return f.formatReply(r)
+		f.formatReply(w, r)
 	case ResolveResult:
-		return f.formatResolve(r)
+		f.formatResolve(w, r)
 	case NoOpResult:
-		return f.formatNoOp(r)
+		f.formatNoOp(w, r)
 	default:
 		return fmt.Errorf("unknown result type: %T", result)
 	}
+	if w.err != nil {
+		return fmt.Errorf("write plain output: %w", w.err)
+	}
+	return nil
 }
 
-func (f *plainFormatter) formatComments(r CommentsResult) error {
+func (f *plainFormatter) formatComments(w *errWriter, r CommentsResult) {
 	for _, group := range r.Groups {
 		if group.Author != "" {
-			fmt.Fprintf(f.w, "@%s\n", group.Author)
+			w.printf("@%s\n", group.Author)
 		}
 		for _, c := range group.Comments {
 			parts := []string{c.State}
@@ -62,17 +67,16 @@ func (f *plainFormatter) formatComments(r CommentsResult) error {
 			if group.Author == "" {
 				prefix = ""
 			}
-			fmt.Fprintf(f.w, "%s%s\n", prefix, joinTSV(parts))
+			w.printf("%s%s\n", prefix, joinTSV(parts))
 		}
 	}
-	return nil
 }
 
 func joinTSV(parts []string) string {
 	return strings.Join(parts, "\t")
 }
 
-func (f *plainFormatter) formatView(r ViewResult) error {
+func (f *plainFormatter) formatView(w *errWriter, r ViewResult) {
 	for _, t := range r.Threads {
 		status := "resolved"
 		if !t.Resolved {
@@ -83,62 +87,53 @@ func (f *plainFormatter) formatView(r ViewResult) error {
 			loc = fmt.Sprintf("%s:%d", t.Path, t.Line)
 		}
 		if r.IncludeIDs {
-			fmt.Fprintf(f.w, "%s\t%s\t%s\n", t.ID, status, loc)
+			w.printf("%s\t%s\t%s\n", t.ID, status, loc)
 		} else {
-			fmt.Fprintf(f.w, "%s\t%s\n", status, loc)
+			w.printf("%s\t%s\n", status, loc)
 		}
 		for _, c := range t.Comments {
 			body := strings.ReplaceAll(c.Body, "\n", " ")
 			if r.IncludeIDs {
-				fmt.Fprintf(f.w, "\t%s\t%s\t%s\n", c.ID, c.Author, body)
+				w.printf("\t%s\t%s\t%s\n", c.ID, c.Author, body)
 			} else {
-				fmt.Fprintf(f.w, "\t%s\t%s\n", c.Author, body)
+				w.printf("\t%s\t%s\n", c.Author, body)
 			}
 		}
 	}
-	return nil
 }
 
-func (f *plainFormatter) formatAdd(r AddResult) error {
-	fmt.Fprintf(f.w, "added\t%s\t%d\n", r.Path, r.Line)
-	return nil
+func (f *plainFormatter) formatAdd(w *errWriter, r AddResult) {
+	w.printf("added\t%s\t%d\n", r.Path, r.Line)
 }
 
-func (f *plainFormatter) formatEdit(r EditResult) error {
-	fmt.Fprintf(f.w, "edited\t%s\n", r.CommentID)
-	return nil
+func (f *plainFormatter) formatEdit(w *errWriter, r EditResult) {
+	w.printf("edited\t%s\n", r.CommentID)
 }
 
-func (f *plainFormatter) formatDelete(r DeleteResult) error {
-	fmt.Fprintf(f.w, "deleted\t%s\n", r.CommentID)
-	return nil
+func (f *plainFormatter) formatDelete(w *errWriter, r DeleteResult) {
+	w.printf("deleted\t%s\n", r.CommentID)
 }
 
-func (f *plainFormatter) formatSubmit(r SubmitResult) error {
-	fmt.Fprintf(f.w, "submitted\t%s\n", r.Verdict)
-	return nil
+func (f *plainFormatter) formatSubmit(w *errWriter, r SubmitResult) {
+	w.printf("submitted\t%s\n", r.Verdict)
 }
 
-func (f *plainFormatter) formatDiscard(r DiscardResult) error {
-	fmt.Fprintf(f.w, "discarded\t%s\n", r.ReviewID)
-	return nil
+func (f *plainFormatter) formatDiscard(w *errWriter, r DiscardResult) {
+	w.printf("discarded\t%s\n", r.ReviewID)
 }
 
-func (f *plainFormatter) formatReply(r ReplyResult) error {
-	fmt.Fprintf(f.w, "replied\t%s\t%s\n", r.ThreadID, r.URL)
-	return nil
+func (f *plainFormatter) formatReply(w *errWriter, r ReplyResult) {
+	w.printf("replied\t%s\t%s\n", r.ThreadID, r.URL)
 }
 
-func (f *plainFormatter) formatResolve(r ResolveResult) error {
+func (f *plainFormatter) formatResolve(w *errWriter, r ResolveResult) {
 	status := "resolved"
 	if !r.Resolved {
 		status = "unresolved"
 	}
-	fmt.Fprintf(f.w, "%s\t%s\n", status, r.ThreadID)
-	return nil
+	w.printf("%s\t%s\n", status, r.ThreadID)
 }
 
-func (f *plainFormatter) formatNoOp(r NoOpResult) error {
-	fmt.Fprintf(f.w, "noop\t%s\n", r.Message)
-	return nil
+func (f *plainFormatter) formatNoOp(w *errWriter, r NoOpResult) {
+	w.printf("noop\t%s\n", r.Message)
 }

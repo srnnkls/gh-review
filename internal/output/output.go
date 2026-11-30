@@ -159,3 +159,21 @@ func NewFormatter(format Format, w io.Writer) (Formatter, error) {
 		return nil, fmt.Errorf("unsupported format: %q", format)
 	}
 }
+
+// errWriter writes to w until a write fails, and keeps the first failure.
+type errWriter struct {
+	w   io.Writer
+	err error
+}
+
+func (e *errWriter) printf(format string, args ...any) {
+	if e.err == nil {
+		_, e.err = fmt.Fprintf(e.w, format, args...)
+	}
+}
+
+func (e *errWriter) println(args ...any) {
+	if e.err == nil {
+		_, e.err = fmt.Fprintln(e.w, args...)
+	}
+}

@@ -49,36 +49,41 @@ func newTableFormatter(w io.Writer) *tableFormatter {
 }
 
 func (f *tableFormatter) Format(result Result) error {
+	w := &errWriter{w: f.w}
 	switch r := result.(type) {
 	case CommentsResult:
-		return f.formatComments(r)
+		f.formatComments(w, r)
 	case ViewResult:
-		return f.formatView(r)
+		f.formatView(w, r)
 	case AddResult:
-		return f.formatAdd(r)
+		f.formatAdd(w, r)
 	case EditResult:
-		return f.formatEdit(r)
+		f.formatEdit(w, r)
 	case DeleteResult:
-		return f.formatDelete(r)
+		f.formatDelete(w, r)
 	case SubmitResult:
-		return f.formatSubmit(r)
+		f.formatSubmit(w, r)
 	case DiscardResult:
-		return f.formatDiscard(r)
+		f.formatDiscard(w, r)
 	case ReplyResult:
-		return f.formatReply(r)
+		f.formatReply(w, r)
 	case ResolveResult:
-		return f.formatResolve(r)
+		f.formatResolve(w, r)
 	case NoOpResult:
-		return f.formatNoOp(r)
+		f.formatNoOp(w, r)
 	default:
 		return fmt.Errorf("unknown result type: %T", result)
 	}
+	if w.err != nil {
+		return fmt.Errorf("write table output: %w", w.err)
+	}
+	return nil
 }
 
-func (f *tableFormatter) formatComments(r CommentsResult) error {
+func (f *tableFormatter) formatComments(w *errWriter, r CommentsResult) {
 	for i, group := range r.Groups {
 		if i > 0 {
-			fmt.Fprintln(f.w)
+			w.println()
 		}
 
 		// Show author header only if author is set (not flat mode)
@@ -87,7 +92,7 @@ func (f *tableFormatter) formatComments(r CommentsResult) error {
 			if f.isTTY {
 				authorHeader = authorStyle.Render(authorHeader)
 			}
-			fmt.Fprintln(f.w, authorHeader)
+			w.println(authorHeader)
 		}
 
 		rows := make([][]string, len(group.Comments))
@@ -135,7 +140,7 @@ func (f *tableFormatter) formatComments(r CommentsResult) error {
 			BorderStyle(lipgloss.NewStyle().Foreground(lipgloss.Color("238"))).
 			Headers(headers...).
 			Rows(rows...).
-			StyleFunc(func(row, col int) lipgloss.Style {
+			StyleFunc(func(row, _ int) lipgloss.Style {
 				if row == table.HeaderRow {
 					return headerStyle
 				}
@@ -145,15 +150,14 @@ func (f *tableFormatter) formatComments(r CommentsResult) error {
 				return oddRowStyle
 			})
 
-		fmt.Fprintln(f.w, t)
+		w.println(t)
 	}
-	return nil
 }
 
-func (f *tableFormatter) formatView(r ViewResult) error {
+func (f *tableFormatter) formatView(w *errWriter, r ViewResult) {
 	for i, thread := range r.Threads {
 		if i > 0 {
-			fmt.Fprintln(f.w)
+			w.println()
 		}
 
 		// Thread header
@@ -178,7 +182,7 @@ func (f *tableFormatter) formatView(r ViewResult) error {
 				header = authorStyle.Render(header)
 			}
 		}
-		fmt.Fprintln(f.w, header)
+		w.println(header)
 
 		// Comments
 		for _, c := range thread.Comments {
@@ -187,10 +191,9 @@ func (f *tableFormatter) formatView(r ViewResult) error {
 			if r.IncludeIDs {
 				line = fmt.Sprintf("%s[%s] @%s: %s", prefix, c.ID, c.Author, truncateBody(c.Body, 50))
 			}
-			fmt.Fprintln(f.w, line)
+			w.println(line)
 		}
 	}
-	return nil
 }
 
 func truncateBody(s string, maxLen int) string {
@@ -201,68 +204,62 @@ func truncateBody(s string, maxLen int) string {
 	return s
 }
 
-func (f *tableFormatter) formatAdd(r AddResult) error {
+func (f *tableFormatter) formatAdd(w *errWriter, r AddResult) {
 	msg := fmt.Sprintf("✓ Added comment at %s:%d", r.Path, r.Line)
 	if f.isTTY {
 		msg = successStyle.Render(msg)
 	}
-	fmt.Fprintln(f.w, msg)
-	return nil
+	w.println(msg)
 }
 
-func (f *tableFormatter) formatEdit(r EditResult) error {
+func (f *tableFormatter) formatEdit(w *errWriter, r EditResult) {
 	msg := "✓ Updated comment " + r.CommentID
 	if f.isTTY {
 		msg = successStyle.Render(msg)
 	}
-	fmt.Fprintln(f.w, msg)
-	return nil
+	w.println(msg)
 }
 
-func (f *tableFormatter) formatDelete(r DeleteResult) error {
+func (f *tableFormatter) formatDelete(w *errWriter, r DeleteResult) {
 	msg := "✓ Deleted comment " + r.CommentID
 	if f.isTTY {
 		msg = successStyle.Render(msg)
 	}
-	fmt.Fprintln(f.w, msg)
-	return nil
+	w.println(msg)
 }
 
-func (f *tableFormatter) formatSubmit(r SubmitResult) error {
+func (f *tableFormatter) formatSubmit(w *errWriter, r SubmitResult) {
 	msg := fmt.Sprintf("✓ Submitted review (%s)", r.Verdict)
 	if f.isTTY {
 		msg = successStyle.Render(msg)
 	}
-	fmt.Fprintln(f.w, msg)
-	return nil
+	w.println(msg)
 }
 
-func (f *tableFormatter) formatDiscard(r DiscardResult) error {
+func (f *tableFormatter) formatDiscard(w *errWriter, r DiscardResult) {
 	msg := "✓ Discarded pending review " + r.ReviewID
 	if f.isTTY {
 		msg = successStyle.Render(msg)
 	}
-	fmt.Fprintln(f.w, msg)
-	return nil
+	w.println(msg)
 }
 
-func (f *tableFormatter) formatReply(r ReplyResult) error {
+func (f *tableFormatter) formatReply(w *errWriter, r ReplyResult) {
 	msg := "✓ Replied to thread " + r.ThreadID
 	if f.isTTY {
 		msg = successStyle.Render(msg)
 	}
-	fmt.Fprintln(f.w, msg)
+	w.println(msg)
 	if r.URL != "" {
 		url := r.URL
 		if f.isTTY {
 			url = dimStyle.Render(url)
 		}
-		fmt.Fprintln(f.w, url)
+		w.println(url)
 	}
-	return nil
 }
 
-func (f *tableFormatter) formatResolve(r ResolveResult) error {
+func (f *tableFormatter) formatResolve(w *errWriter, r ResolveResult) {
 	verb := "Resolved"
 	if !r.Resolved {
 		verb = "Unresolved"
@@ -271,15 +268,13 @@ func (f *tableFormatter) formatResolve(r ResolveResult) error {
 	if f.isTTY {
 		msg = successStyle.Render(msg)
 	}
-	fmt.Fprintln(f.w, msg)
-	return nil
+	w.println(msg)
 }
 
-func (f *tableFormatter) formatNoOp(r NoOpResult) error {
+func (f *tableFormatter) formatNoOp(w *errWriter, r NoOpResult) {
 	msg := r.Message
 	if f.isTTY {
 		msg = dimStyle.Render(msg)
 	}
-	fmt.Fprintln(f.w, msg)
-	return nil
+	w.println(msg)
 }
